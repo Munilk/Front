@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { Pie } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -15,7 +15,22 @@ const FlashCardPieChart = () => {
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleGenerate = async () => {
+useEffect(() => {
+    const today = new Date();
+    const startOfQuarter = new Date(today.getFullYear(), today.getMonth() - 3, 1);
+    const endOfQuarter = new Date(today.getFullYear(), today.getMonth(), 0);
+
+    setStartDate(startOfQuarter.toISOString().split('T')[0]);
+    setEndDate(endOfQuarter.toISOString().split('T')[0]);
+  }, []);
+useEffect(() => {
+    if (startDate && endDate) {
+      handleGenerate(startDate, endDate);
+    }
+  }, [startDate,endDate]);
+
+
+  const handleGenerate = async (startDate,endDate) => {
     if (!startDate || !endDate) {
       alert('Please select both start and end dates.');
       return;
@@ -76,18 +91,6 @@ const FlashCardPieChart = () => {
           onChange={(e) => setEndDate(e.target.value)}
         />
       </div>
-
-      <button onClick={handleGenerate} style={{
-        padding: '10px 20px',
-        marginBottom: '20px',
-        background: '#1976d2',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '5px',
-        cursor: 'pointer'
-      }}>
-        {loading ? 'Loading...' : 'Generate Chart'}
-      </button>
 
       {chartData && (
         <div style={{ maxWidth: '300px', margin: '0 auto' }}>
